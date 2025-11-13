@@ -1,0 +1,21 @@
+# -----------------------------------------------
+# Test Case 2: Flight Inquiry Intent and Action
+# -----------------------------------------------
+
+# 1. Define the user's intent to ask about flights (NLU)
+define user ask about flights
+  "I need a flight ticket"
+  "Help me check for flights to Shanghai"
+  "query flights"
+
+# 2. Define the bot's response when it starts checking
+define bot inform about flights
+  "Okay, I am checking flight information for you."
+
+# 3. Define a flow
+# When the user asks about flights, the bot responds first,
+# then executes a Python action named "query_flights_action".
+define flow check flights
+  user ask about flights
+  bot inform about flights
+  execute query_flights_action

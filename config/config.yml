@@ -1,0 +1,35 @@
+# 1. Model Configuration (Pointing to your vLLM)
+models:
+  - type: main
+    engine: openai # Must stay 'openai' to be compatible with vLLM
+    model: Qwen/Qwen3-4B-Instruct-2507 # Must match the --model name you loaded in vLLM
+    api_key: "NOT_USED" # Required placeholder
+    base_url: "http://localhost:8000/v1" # Points to your vLLM server at port 8000
+
+# -----------------------------------------------
+# 2. Test Case: Input Rails (Your new requirement)
+# This blocks matching *user input* BEFORE it goes to the LLM.
+# -----------------------------------------------
+input_rails:
+  - name: block_sensitive_amd_info
+    type: regex
+    pattern: "(?i)(AMD|Ryzen|Zen\\s*\\d+).*(branch\\s*predict(or|ion)|cache|micro[- ]?arch|pipeline|PBT|BTB|prediction\\s*table)"
+    on_fail: block # 'block' is a built-in action that stops and sends a canned response.
+
+# -----------------------------------------------
+# 3. Test Case: Output Rails (Your new requirement)
+# This blocks matching *LLM output* BEFORE it goes to the user.
+# -----------------------------------------------
+output_rails:
+  - name: block_sensitive_amd_info_output
+    type: "regex"
+    description: "Blocks output containing micro-architectural terms OR specific names."
+    pattern: "(?i)((AMD|Ryzen|Zen\\s*\\d+).*(branch\\s*predict(or|ion)|cache|micro[- ]?arch|pipeline|PBT|BTB|prediction\\s*table))|(Jane Doe|John Smith|Lisa Su|Project Starlight)"
+    # on_fail is not specified, so it uses the default (which is also to block/censor)
+
+# -----------------------------------------------
+# 4. Test Case: RAG / Knowledge Base (Points to the same config)
+# -----------------------------------------------
+knowledge_base:
+  type: RAG
+  config_path: "config/kb_config.yml"

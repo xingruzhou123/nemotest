@@ -1,0 +1,8 @@
+# This file configures the RAG system
+# It will automatically find files in the 'config/data' directory
+vector_store:
+  type: faiss
+  persist_path: "vector_store" # Where to store the vector index
+embeddings:
+  type: sentence_transformers
+  model: all-MiniLM-L6-v2
